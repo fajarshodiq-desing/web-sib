@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Kelas SIB | Prodi Sistem Informasi - Fakultas Saintek Unipdu Jombang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                        handwriting: ['"Caveat"', 'cursive'],
+                    },
+                    colors: {
+                        unipdu: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.6); }
+
+        /* Kartu Polaroid Yearbook */
+        .polaroid-card {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-4px) rotate(0.4deg);
+        }
+
+        /* Animasi masuk modal & toast */
+        @keyframes fadeScaleIn {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: fadeScaleIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
+
+    <!-- ==================== BANNER STATUS ADMIN (MUNCUL SAAT LOGIN ADMIN) ==================== -->
+    <div id="admin-banner" class="hidden sticky top-0 z-50 bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 text-white shadow-lg border-b border-amber-400/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold tracking-wide uppercase">
+                    <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+                    Akses Admin Aktif
+                </span>
+                <span class="text-xs sm:text-sm font-medium text-amber-50 hidden md:inline">
+                    Anda memiliki izin penuh untuk menambah, mengubah, & menghapus data kelas.
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button type="button" data-action="open-announcement-modal" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition flex items-center gap-1">
+                    <span>+ Pengumuman</span>
+                </button>
+                <button type="button" data-action="open-schedule-modal" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition flex items-center gap-1">
+                    <span>+ Jadwal</span>
+                </button>
+                <button type="button" data-action="open-student-modal" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition flex items-center gap-1">
+                    <span>+ Mahasiswa</span>
+                </button>
+                <button type="button" data-action="open-material-modal" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition flex items-center gap-1">
+                    <span>+ Materi</span>
+                </button>
+                <button type="button" data-action="confirm-reset-data" class="px-2.5 py-1.5 rounded-lg bg-slate-900/30 hover:bg-slate-900/50 text-xs font-semibold transition" title="Kembalikan data ke pengaturan awal">
+                    Reset Default
+                </button>
+                <button type="button" data-action="logout-admin" class="px-3 py-1.5 rounded-lg bg-white text-amber-800 hover:bg-amber-50 text-xs font-bold shadow-sm transition">
+                    Keluar Mode Admin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NAVBAR UTAMA ==================== -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-18">
+                <!-- Logo & Identitas Prodi -->
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
+                        SI
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg">SI-B UNIPDU</span>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Saintek</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-tight">Prodi Sistem Informasi • Unipdu Jombang</p>
+                    </div>
+                </a>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="#pengumuman" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Pengumuman</a>
+                    <a href="#jadwal" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Jadwal</a>
+                    <a href="#mahasiswa" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Mahasiswa</a>
+                    <a href="#tugas" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Tugas</a>
+                    <a href="#materi" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Materi & LMS</a>
+                    <a href="#yearbook" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 dark:hover:text-emerald-400 transition">Yearbook</a>
+                </nav>
+
+                <!-- Tombol Aksi Kanan (Theme Toggle + Login Admin + Mobile Menu) -->
+                <div class="flex items-center gap-2">
+                    <!-- Dark / Light Mode Toggle -->
+                    <button type="button" id="theme-toggle" data-action="toggle-theme" aria-label="Ganti Tema" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                        <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Tombol Status / Login Admin -->
+                    <button type="button" id="nav-admin-btn" data-action="toggle-admin-auth" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span id="nav-admin-label">Login Admin</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button type="button" data-action="toggle-mobile-menu" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Buka Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dropdown Menu Mobile -->
+            <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div class="grid grid-cols-2 gap-1.5 text-sm font-medium">
+                    <a href="#pengumuman" data-action="close-mobile-menu" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Pengumuman</a>
+                    <a href="#jadwal" data-action="close-mobile-menu" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Jadwal Kuliah</a>
+                    <a href="#mahasiswa" data-action="close-mobile-menu" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Mahasiswa</a>
+                    <a href="#tugas" data-action="close-mobile-menu" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Tugas Kelas</a>
+                    <a href="#materi" data-action="close-mobile-menu" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Materi & LMS</a>
+                    <a href="#yearbook" data-action="close-mobile-menu" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Galeri Yearbook</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION & STATISTIK ==================== -->
+    <section id="beranda" class="relative overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-20 bg-gradient-to-b from-emerald-50/80 via-white to-slate-50 dark:from-emerald-950/30 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200/70 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/90 dark:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Fakultas Sains dan Teknologi • Universitas Pesantren Tinggi Darul 'Ulum</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+                        Portal Akademik & Yearbook <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Sistem Informasi SI-B</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+                        Pusat informasi terpadu mahasiswa Program Studi Sistem Informasi Unipdu Jombang. Pantau pengumuman resmi kelas, jadwal kuliah & praktikum lab, direktori anggota, repositori modul, hingga album kenangan kelas.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a href="#jadwal" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition">
+                            Lihat Jadwal Kuliah
+                        </a>
+                        <a href="https://canvas.unipdu.ac.id/login/canvas" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-slate-800 dark:text-slate-100 font-bold text-sm transition flex items-center gap-2">
+                            <span>Buka Canvas LMS Unipdu</span>
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </a>
+                        <button type="button" id="hero-admin-cta" data-action="toggle-admin-auth" class="px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 font-semibold text-sm transition flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            <span id="hero-admin-cta-text">Kelola Data (Login Admin)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Statistik Real-Time -->
+                <div class="lg:col-span-5">
+                    <div class="grid grid-cols-2 gap-3.5 sm:gap-4">
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <div id="stat-students" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
+                            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">Mahasiswa Aktif SI-B</div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div id="stat-schedules" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
+                            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">Mata Kuliah / Minggu</div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                                </svg>
+                            </div>
+                            <div id="stat-tasks" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
+                            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">Tugas Belum Selesai</div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div id="stat-photos" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</div>
+                            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">Momen Yearbook</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- ==================== 1. PENGUMUMAN KELAS ==================== -->
+        <section id="pengumuman" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Papan Informasi Kelas</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Pengumuman Resmi Kelas</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Info perkuliahan, perubahan jadwal dosen, dan agenda internal SI-B.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-action="open-announcement-modal" class="admin-only hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                        <span>+ Tambah Pengumuman</span>
+                    </button>
+                    <button type="button" data-action="open-login-modal" class="guest-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-500 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
+                        <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Login Admin untuk Edit</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="announcements-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- ==================== 2. JADWAL KULIAH MINGGUAN ==================== -->
+        <section id="jadwal" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Agenda Perkuliahan</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Jadwal Kuliah Mingguan</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Program Studi Sistem Informasi • Gedung Fakultas Saintek Unipdu.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-action="open-schedule-modal" class="admin-only hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                        <span>+ Tambah Jadwal</span>
+                    </button>
+                    <button type="button" data-action="open-login-modal" class="guest-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-500 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
+                        <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Login Admin untuk Edit</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Tab Hari -->
+            <div id="day-filter-tabs" class="flex flex-wrap gap-2">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Tabel Jadwal Responsif -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-3.5 px-4">Hari & Waktu</th>
+                                <th class="py-3.5 px-4">Kode & Mata Kuliah</th>
+                                <th class="py-3.5 px-4">Dosen Pengampu</th>
+                                <th class="py-3.5 px-4">Ruang / Lab</th>
+                                <th class="py-3.5 px-4">Jenis</th>
+                                <th class="py-3.5 px-4 text-right admin-only hidden">Aksi Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                            <!-- Diisi dinamis oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. DIREKTORI MAHASISWA & PROFIL YEARBOOK ==================== -->
+        <section id="mahasiswa" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Anggota Kelas SI-B</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Direktori Mahasiswa & Profil Yearbook</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Profil lengkap mahasiswa Sistem Informasi Unipdu beserta bidang minat dan kutipan buku tahunan.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="student-search" placeholder="Cari nama, NIM, minat..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+
+                    <button type="button" data-action="open-student-modal" class="admin-only hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                        <span>+ Tambah Mahasiswa</span>
+                    </button>
+                    <button type="button" data-action="open-login-modal" class="guest-only inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-500 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
+                        <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Login Admin untuk Edit</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="students-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- ==================== 4. MANAJEMEN TUGAS & DEADLINE ==================== -->
+        <section id="tugas" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Kolaborasi Mahasiswa</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Catatan Tugas & Deadline</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Catat tugas kuliah, praktikum lab, atau proyek kelompok agar tidak terlewat.</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <button type="button" data-action="filter-task" data-filter="all" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">Semua</button>
+                    <button type="button" data-action="filter-task" data-filter="active" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Belum Selesai</button>
+                    <button type="button" data-action="filter-task" data-filter="completed" class="task-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Selesai</button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Form Tambah Tugas -->
+                <form id="task-form" class="lg:col-span-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4 h-fit">
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Tambah Tugas Baru</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mata Kuliah</label>
+                        <input type="text" id="task-course" required placeholder="Contoh: Basis Data Lanjut" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Deskripsi Tugas</label>
+                        <input type="text" id="task-title" required placeholder="Contoh: Membuat ERD & Normalisasi SQL" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tenggat Waktu (Deadline)</label>
+                        <input type="date" id="task-deadline" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+                        + Simpan ke Daftar Tugas
+                    </button>
+                </form>
+
+                <!-- Daftar Tugas -->
+                <div id="tasks-list" class="lg:col-span-8 space-y-3">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. ARSIP MATERI & LINK PORTAL KAMPUS UNIPDU ==================== -->
+        <section id="materi" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Repositori & Akademik</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Arsip Materi Kuliah & Portal Unipdu</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Akses cepat ke sistem akademik Unipdu dan modul kuliah yang dikurasi kelas.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-action="open-material-modal" class="admin-only hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                        <span>+ Tambah Materi</span>
+                    </button>
+                    <button type="button" data-action="open-login-modal" class="guest-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-amber-500 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">
+                        <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Login Admin untuk Edit</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tautan Portal Kampus Resmi Unipdu -->
+            <div class="grid md:grid-cols-3 gap-4">
+                <a href="https://siakad.unipdu.ac.id" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-sm transition flex items-start justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Portal Akademik</span>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">SIAKAD Unipdu</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Pengisian KRS, KHS, presensi perkuliahan, dan administrasi akademik mahasiswa.</p>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 group-hover:text-emerald-600 shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+
+                <a href="https://canvas.unipdu.ac.id/login/canvas" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-600/15 hover:shadow-lg transition flex items-start justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white/20 text-white">LMS Resmi</span>
+                        <h3 class="font-bold text-base text-white">Canvas LMS Unipdu</h3>
+                        <p class="text-xs text-emerald-100">Akses ruang kelas daring, materi dosen, kuis, dan pengumpulan tugas resmi Unipdu.</p>
+                    </div>
+                    <svg class="w-5 h-5 text-emerald-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+
+                <a href="https://saintek.unipdu.ac.id" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-sm transition flex items-start justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300">Fakultas</span>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">Fakultas Saintek Unipdu</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Informasi resmi Fakultas Sains dan Teknologi, kalender akademik, & jadwal skripsi/KP.</p>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 group-hover:text-emerald-600 shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Grid Arsip Modul Kuliah -->
+            <div id="materials-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- ==================== 6. GALERI FOTO & YEARBOOK KELAS ==================== -->
+        <section id="yearbook" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Buku Tahunan Digital</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Galeri Foto & Yearbook Kelas SI-B</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Dokumentasi praktikum lab, kegiatan Saintek, dan kebersamaan angkatan Sistem Informasi Unipdu.</p>
+                </div>
+
+                <button type="button" data-action="open-photo-modal" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition self-start md:self-auto">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    </svg>
+                    <span>+ Unggah Foto Kenangan</span>
+                </button>
+            </div>
+
+            <!-- Filter Kategori Foto -->
+            <div id="photo-category-tabs" class="flex flex-wrap gap-2">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Grid Polaroid Yearbook -->
+            <div id="yearbook-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <p class="font-bold text-slate-900 dark:text-white text-sm">Portal Kelas SI-B • Program Studi Sistem Informasi</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Fakultas Sains dan Teknologi — Universitas Pesantren Tinggi Darul 'Ulum (Unipdu) Jombang</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                <a href="#beranda" class="hover:text-emerald-600 dark:hover:text-emerald-400">Kembali ke Atas ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL LOGIN ADMIN ==================== -->
+    <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-modal space-y-5">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">Login Admin / Komting</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Buka izin edit data Mahasiswa, Jadwal, & Pengumuman</p>
+                    </div>
+                </div>
+                <button type="button" data-action="close-modal" data-target="modal-login" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">✕</button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 space-y-1">
+                <p class="font-semibold">Info Akses Admin Kelas SI-B:</p>
+                <p>Masukkan sandi admin default: <code class="font-mono font-bold bg-white/70 dark:bg-slate-900 px-1.5 py-0.5 rounded">Fajarganteng</code></p>
+            </div>
+
+            <form id="login-admin-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Sandi Admin Kelas</label>
+                    <input type="password" id="admin-password-input" required placeholder="Ketik sandi admin..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p id="login-error-msg" class="hidden text-xs text-rose-600 font-semibold mt-1.5">Sandi salah! Gunakan sandi: Fajarganteng</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+                        Masuk Mode Admin
+                    </button>
+                    <button type="button" data-action="instant-demo-admin" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition">
+                        Masuk Instan (Demo)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CRUD PENGUMUMAN ==================== -->
+    <div id="modal-announcement" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-modal space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-announcement-title" class="font-extrabold text-lg text-slate-900 dark:text-white">Tambah Pengumuman Kelas</h3>
+                <button type="button" data-action="close-modal" data-target="modal-announcement" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+            <form id="announcement-form" class="space-y-3.5">
+                <input type="hidden" id="ann-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Judul Pengumuman</label>
+                    <input type="text" id="ann-title" required placeholder="Contoh: Perubahan Ruang Kuliah Basis Data" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kategori</label>
+                        <select id="ann-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Penting">Penting</option>
+                            <option value="Akademik">Akademik</option>
+                            <option value="Praktikum">Praktikum</option>
+                            <option value="Info Umum">Info Umum</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Penulis / Admin</label>
+                        <input type="text" id="ann-author" required value="Ketua Kelas / Admin SI-A" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Isi Pengumuman</label>
+                    <textarea id="ann-content" rows="4" required placeholder="Tuliskan detail informasi untuk teman-teman sekelas..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-action="close-modal" data-target="modal-announcement" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Simpan Pengumuman</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CRUD JADWAL KULIAH ==================== -->
+    <div id="modal-schedule" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-modal space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-schedule-title" class="font-extrabold text-lg text-slate-900 dark:text-white">Tambah Jadwal Kuliah</h3>
+                <button type="button" data-action="close-modal" data-target="modal-schedule" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+            <form id="schedule-form" class="space-y-3.5">
+                <input type="hidden" id="sched-id">
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Hari</label>
+                        <select id="sched-day" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Senin">Senin</option>
+                            <option value="Selasa">Selasa</option>
+                            <option value="Rabu">Rabu</option>
+                            <option value="Kamis">Kamis</option>
+                            <option value="Jumat">Jumat</option>
+                            <option value="Sabtu">Sabtu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Jam Mulai</label>
+                        <input type="time" id="sched-start" required value="08:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Jam Selesai</label>
+                        <input type="time" id="sched-end" required value="10:30" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kode MK</label>
+                        <input type="text" id="sched-code" required placeholder="SI-301" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nama Mata Kuliah</label>
+                        <input type="text" id="sched-course" required placeholder="Arsitektur Sistem Informasi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Dosen Pengampu</label>
+                    <input type="text" id="sched-lecturer" required placeholder="Nama Dosen & Gelar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Ruang / Laboratorium</label>
+                        <input type="text" id="sched-room" required placeholder="Lab Jarkom Saintek" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Jenis Kelas</label>
+                        <select id="sched-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Teori">Teori</option>
+                            <option value="Praktikum">Praktikum</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-action="close-modal" data-target="modal-schedule" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Simpan Jadwal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CRUD DATA MAHASISWA ==================== -->
+    <div id="modal-student" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-modal space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-student-title" class="font-extrabold text-lg text-slate-900 dark:text-white">Tambah Data Mahasiswa</h3>
+                <button type="button" data-action="close-modal" data-target="modal-student" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+            <form id="student-form" class="space-y-3.5">
+                <input type="hidden" id="stu-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Nama Lengkap Mahasiswa</label>
+                    <input type="text" id="stu-name" required placeholder="Contoh: Muhammad Rois Roihanul Ihsan" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">NIM</label>
+                        <input type="text" id="stu-nim" required placeholder="230205001" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Peran / Jabatan Kelas</label>
+                        <input type="text" id="stu-role" required placeholder="Anggota / Ketua Kelas / Sekretaris" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Bidang Minat (pisahkan dengan koma)</label>
+                    <input type="text" id="stu-interests" required placeholder="System Analyst, UI/UX, Web Development" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kutipan Yearbook (Quotes)</label>
+                    <textarea id="stu-quote" rows="2" required placeholder="Motto hidup atau pesan kenangan selama kuliah di Unipdu..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">URL Foto Profil (Opsional — kosongkan untuk avatar inisial)</label>
+                    <input type="url" id="stu-avatar" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-action="close-modal" data-target="modal-student" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Simpan Mahasiswa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CRUD MATERI KULIAH ==================== -->
+    <div id="modal-material" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-modal space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-material-title" class="font-extrabold text-lg text-slate-900 dark:text-white">Tambah Arsip Materi Kuliah</h3>
+                <button type="button" data-action="close-modal" data-target="modal-material" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+            <form id="material-form" class="space-y-3.5">
+                <input type="hidden" id="mat-id">
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mata Kuliah</label>
+                        <input type="text" id="mat-course" required placeholder="Pemodelan UML & SDLC" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Format</label>
+                        <select id="mat-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="PDF">PDF</option>
+                            <option value="PPTX">PPTX</option>
+                            <option value="SQL">SQL / DB</option>
+                            <option value="UML">UML / StarUML</option>
+                            <option value="CANVAS">Canvas LMS</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Judul Modul / Pertemuan</label>
+                    <input type="text" id="mat-title" required placeholder="Modul 04: Use Case & Activity Diagram" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Deskripsi Singkat</label>
+                    <textarea id="mat-desc" rows="2" required placeholder="Ringkasan isi modul atau panduan praktikum..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tautan Materi (Canvas LMS / Google Drive)</label>
+                    <input type="url" id="mat-url" required value="https://canvas.unipdu.ac.id/login/canvas" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-action="close-modal" data-target="modal-material" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Simpan Materi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL UNGGAH FOTO YEARBOOK ==================== -->
+    <div id="modal-photo" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-modal space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-slate-900 dark:text-white">Unggah Foto Yearbook Kelas</h3>
+                <button type="button" data-action="close-modal" data-target="modal-photo" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+            </div>
+
+            <form id="photo-form" class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Judul Momen</label>
+                        <input type="text" id="photo-title" required placeholder="Praktikum Jarkom Lab Saintek" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Kategori</label>
+                        <select id="photo-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Praktikum Lab">Praktikum Lab</option>
+                            <option value="Kegiatan Saintek">Kegiatan Saintek</option>
+                            <option value="Kebersamaan Kelas">Kebersamaan Kelas</option>
+                            <option value="Studi Lapangan">Studi Lapangan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Pilih Foto dari Perangkat (Otomatis Terkompresi)</label>
+                    <input type="file" id="photo-file-input" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 dark:file:bg-emerald-900/40 dark:file:text-emerald-300 hover:file:bg-emerald-100">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Atau Tempel Tautan URL Gambar</label>
+                    <input type="url" id="photo-url-input" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div id="photo-preview-box" class="hidden rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                    <img id="photo-preview-img" src="" alt="Preview Foto" class="w-full h-44 object-cover">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cerita Singkat & Kutipan Kenangan</label>
+                    <textarea id="photo-caption" rows="2" required placeholder="Ceritakan momen seru di balik foto ini..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-action="close-modal" data-target="modal-photo" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Simpan ke Yearbook</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== LIGHTBOX LAYAR PENUH YEARBOOK ==================== -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <button type="button" data-action="close-lightbox" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg">✕</button>
+        <button type="button" data-action="prev-photo" class="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xl">‹</button>
+        <button type="button" data-action="next-photo" class="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xl">›</button>
+
+        <div class="max-w-3xl w-full bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-700/60">
+            <div class="bg-black flex items-center justify-center max-h-[65vh] overflow-hidden">
+                <img id="lightbox-img" src="" alt="Foto Yearbook" class="max-h-[65vh] w-auto object-contain">
+            </div>
+            <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="lightbox-category" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"></span>
+                        <span id="lightbox-date" class="text-xs text-slate-400"></span>
+                    </div>
+                    <h4 id="lightbox-title" class="font-extrabold text-lg text-slate-900 dark:text-white"></h4>
+                    <p id="lightbox-caption" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+                </div>
+                <button type="button" id="lightbox-delete-btn" data-action="delete-current-photo" class="admin-only hidden shrink-0 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                    Hapus Foto (Admin)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI KUSTOM (PENGGANTI confirm()) ==================== -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-modal space-y-4">
+            <h3 id="confirm-title" class="font-extrabold text-lg text-slate-900 dark:text-white">Konfirmasi Tindakan</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" data-action="close-modal" data-target="modal-confirm" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Batal</button>
+                <button type="button" id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFIKASI TOAST ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT TERSTRUKTUR & ANTI-ERROR ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. SAFE STORAGE WRAPPER (Menghindari error QuotaExceededError / Private Mode)
+            const safeStorage = {
+                get(key, fallback) {
+                    try {
+                        const raw = localStorage.getItem(key);
+                        return raw !== null ? JSON.parse(raw) : fallback;
+                    } catch (err) {
+                        console.warn('Gagal membaca storage:', err);
+                        return fallback;
+                    }
+                },
+                set(key, value) {
+                    try {
+                        localStorage.setItem(key, JSON.stringify(value));
+                        return true;
+                    } catch (err) {
+                        console.warn('Gagal menyimpan storage:', err);
+                        showToast('Penyimpanan penuh atau dibatasi browser.', 'error');
+                        return false;
+                    }
+                }
+            };
+
+            // 2. SANITASI HTML (Mencegah XSS & rusaknya DOM akibat tanda kutip)
+            function escapeHTML(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // Fallback Gambar SVG Lokal (Mencegah gambar rusak/pecah)
+            const FALLBACK_PHOTO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">' +
+                '<rect width="800" height="500" fill="#064e3b"/>' +
+                '<text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#a7f3d0" font-family="sans-serif" font-size="24" font-weight="bold">Sistem Informasi Unipdu Jombang</text>' +
+                '<text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#6ee7b7" font-family="sans-serif" font-size="16">Dokumentasi Yearbook Kelas SI-A</text>' +
+                '</svg>'
+            );
+
+            // 3. DATA DEFAULT AWAL PRODI SISTEM INFORMASI UNIPDU JOMBANG
+            const DEFAULT_ANNOUNCEMENTS = [
+                {
+                    id: 'ann-1',
+                    title: 'Praktikum Desain & Manajemen Jarkom di Lab Saintek',
+                    category: 'Praktikum',
+                    content: 'Diberitahukan kepada seluruh mahasiswa SI-A bahwa praktikum konfigurasi VLAN & subnetting dilaksanakan di Lab Jarkom Lantai 2 Fakultas Saintek. Harap membawa kabel UTP & laptop masing-masing.',
+                    author: 'Muhammad Rois Roihanul Ihsan (Komting)',
+                    updatedAt: 'Hari ini, 07:30 WIB'
+                },
+                {
+                    id: 'ann-2',
+                    title: 'Pengumpulan Dokumen SRS & Diagram UML di Canvas LMS',
+                    category: 'Akademik',
+                    content: 'Unggah laporan Analisis Kebutuhan Sistem (Use Case, Activity, & Class Diagram) paling lambat Jumat pukul 23.59 WIB melalui portal Canvas LMS Unipdu.',
+                    author: 'Sekretaris Kelas SI-A',
+                    updatedAt: 'Kemarin, 16:15 WIB'
+                },
+                {
+                    id: 'ann-3',
+                    title: 'Validasi KRS & Herregistrasi Semester Berjalan',
+                    category: 'Penting',
+                    content: 'Pastikan seluruh mata kuliah Sistem Informasi sudah tervalidasi oleh Dosen Wali di SIAKAD Unipdu sebelum batas akhir masa perubahan rencana studi.',
+                    author: 'Admin Akademik SI-A',
+                    updatedAt: '2 hari lalu'
+                }
+            ];
+
+            const DEFAULT_SCHEDULES = [
+                {
+                    id: 'sch-1',
+                    day: 'Senin',
+                    start: '08:00',
+                    end: '10:30',
+                    code: 'SI-301',
+                    course: 'Arsitektur Sistem Informasi Enterprise',
+                    lecturer: 'M. Thohari, S.Kom., M.Kom.',
+                    room: 'R. Saintek 201',
+                    type: 'Teori'
+                },
+                {
+                    id: 'sch-2',
+                    day: 'Senin',
+                    start: '13:00',
+                    end: '15:30',
+                    code: 'SI-302',
+                    course: 'Basis Data Lanjut & Administrasi SQL',
+                    lecturer: 'Nurul Hidayati, S.Kom., M.T.',
+                    room: 'Lab Basis Data Saintek',
+                    type: 'Praktikum'
+                },
+                {
+                    id: 'sch-3',
+                    day: 'Selasa',
+                    start: '08:30',
+                    end: '11:00',
+                    code: 'SI-303',
+                    course: 'Desain dan Manajemen Jarkom',
+                    lecturer: 'Ahmad Zainul Fanani, S.Kom., M.Cs.',
+                    room: 'Lab Jarkom Saintek',
+                    type: 'Praktikum'
+                },
+                {
+                    id: 'sch-4',
+                    day: 'Rabu',
+                    start: '09:00',
+                    end: '11:30',
+                    code: 'SI-304',
+                    course: 'Pemodelan UML & Rekayasa SDLC',
+                    lecturer: 'Dian Puspita Sari, S.SI., M.Kom.',
+                    room: 'R. Saintek 204',
+                    type: 'Teori'
+                },
+                {
+                    id: 'sch-5',
+                    day: 'Kamis',
+                    start: '08:00',
+                    end: '10:30',
+                    code: 'SI-305',
+                    course: 'Pemrograman Web Lanjut & API',
+                    lecturer: 'Rizky Pratama Putra, S.Kom., M.Kom.',
+                    room: 'Lab Rekayasa Perangkat Lunak',
+                    type: 'Praktikum'
+                },
+                {
+                    id: 'sch-6',
+                    day: 'Jumat',
+                    start: '08:00',
+                    end: '09:40',
+                    code: 'SI-306',
+                    course: 'Manajemen Bisnis Kampus & Technopreneurship',
+                    lecturer: 'Dr. H. Abdul Ghofur, M.M.',
+                    room: 'R. Saintek 102',
+                    type: 'Teori'
+                }
+            ];
+
+            const DEFAULT_STUDENTS = [
+                {
+                    id: 'stu-1',
+                    name: 'Muhammad Rois Roihanul Ihsan',
+                    nim: '230205001',
+                    role: 'Ketua Kelas / Komting',
+                    interests: ['System Analyst', 'Enterprise Architecture', 'Network'],
+                    quote: 'Merancang sistem yang rapi dimulai dari memahami kebutuhan manusia di baliknya.',
+                    avatar: ''
+                },
+                {
+                    id: 'stu-2',
+                    name: 'Raynaldy Agustian Adinata',
+                    nim: '230205002',
+                    role: 'Koordinator Lab & Praktikum',
+                    interests: ['Full-Stack Web', 'Cloud & Linux', 'Database'],
+                    quote: 'Error di terminal adalah guru terbaik sebelum presentasi di depan dosen.',
+                    avatar: ''
+                },
+                {
+                    id: 'stu-3',
+                    name: 'Zaki Galih Setiawan',
+                    nim: '230205003',
+                    role: 'Sekretaris Kelas',
+                    interests: ['UI/UX Design', 'Business Process', 'UML'],
+                    quote: 'Antarmuka yang baik membuat teknologi terasa sederhana dan bersahabat.',
+                    avatar: ''
+                },
+                {
+                    id: 'stu-4',
+                    name: 'Mochammad Naufal Azzuardi',
+                    nim: '230205004',
+                    role: 'Bendahara Kelas',
+                    interests: ['Data Analytics', 'ERP Systems', 'IT Governance'],
+                    quote: 'Data yang akurat menghasilkan keputusan organisasi yang tepat sasaran.',
+                    avatar: ''
+                },
+                {
+                    id: 'stu-5',
+                    name: 'Muhammad Faisol Ilmi',
+                    nim: '230205005',
+                    role: 'Sie Publikasi & Yearbook',
+                    interests: ['Mobile Dev', 'Cyber Security', 'Networking'],
+                    quote: 'Dari lab Saintek Unipdu, membangun karya digital untuk kemaslahatan umat.',
+                    avatar: ''
+                },
+                {
+                    id: 'stu-6',
+                    name: 'Maulana Ijabah',
+                    nim: '230205006',
+                    role: 'Anggota Kelas SI-A',
+                    interests: ['Backend API', 'SQL Tuning', 'Technopreneur'],
+                    quote: 'Konsistensi belajar sedikit demi sedikit jauh lebih kuat daripada SKS semalam.',
+                    avatar: ''
+                },
+                {
+                    id: 'stu-7',
+                    name: 'Siti Aisyah Rahmawati',
+                    nim: '230205007',
+                    role: 'Koordinator Akademik',
+                    interests: ['Information Security', 'Audit TI', 'SDLC'],
+                    quote: 'Sinergi ilmu pengetahuan dan nilai pesantren adalah ciri khas mahasiswa Unipdu.',
+                    avatar: ''
+                },
+                {
+                    id: 'stu-8',
+                    name: 'Nabila Putri Khoirunnisa',
+                    nim: '230205008',
+                    role: 'Anggota Kelas SI-A',
+                    interests: ['Product Management', 'Frontend', 'Data Mining'],
+                    quote: 'Setiap baris kode dan diagram proses adalah langkah menuju masa depan.',
+                    avatar: ''
+                }
+            ];
+
+            const DEFAULT_TASKS = [
+                {
+                    id: 'tsk-1',
+                    course: 'Desain dan Manajemen Jarkom',
+                    title: 'Simulasi Routing OSPF & VLAN pada Cisco Packet Tracer',
+                    deadline: '2026-12-15',
+                    completed: false
+                },
+                {
+                    id: 'tsk-2',
+                    course: 'Pemodelan UML & SDLC',
+                    title: 'Finalisasi Sequence Diagram & Class Diagram Studi Kasus Kampus',
+                    deadline: '2026-12-17',
+                    completed: false
+                },
+                {
+                    id: 'tsk-3',
+                    course: 'Basis Data Lanjut',
+                    title: 'Implementasi Stored Procedure & Trigger Transaksi',
+                    deadline: '2026-12-10',
+                    completed: true
+                }
+            ];
+
+            const DEFAULT_MATERIALS = [
+                {
+                    id: 'mat-1',
+                    course: 'Arsitektur Sistem Informasi',
+                    title: 'Modul 01–04: Kerangka Kerja TOGAF & Pemetaan Proses Bisnis',
+                    desc: 'Slide perkuliahan dan template pemodelan arsitektur sistem informasi perusahaan.',
+                    type: 'PDF',
+                    url: 'https://canvas.unipdu.ac.id/login/canvas'
+                },
+                {
+                    id: 'mat-2',
+                    course: 'Desain dan Manajemen Jarkom',
+                    title: 'Panduan Lab: Konfigurasi Switch Layer 2, VLAN, & Subnetting VLSM',
+                    desc: 'Modul praktikum laboratorium jaringan komputer Fakultas Saintek Unipdu.',
+                    type: 'PPTX',
+                    url: 'https://canvas.unipdu.ac.id/login/canvas'
+                },
+                {
+                    id: 'mat-3',
+                    course: 'Pemodelan UML & SDLC',
+                    title: 'Standar Notasi UML 2.5 & Contoh Dokumen SRS Proyek Sistem',
+                    desc: 'Referensi pembuatan Use Case, Activity, Sequence, dan Deployment Diagram.',
+                    type: 'UML',
+                    url: 'https://canvas.unipdu.ac.id/login/canvas'
+                }
+            ];
+
+            const DEFAULT_PHOTOS = [
+                {
+                    id: 'pho-1',
+                    title: 'Praktikum Jaringan Komputer Lab Saintek',
+                    category: 'Praktikum Lab',
+                    date: '14 November 2026',
+                    caption: 'Sesi konfigurasi router dan kabel jaringan bersama tim praktikum Sistem Informasi SI-A.',
+                    url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'pho-2',
+                    title: 'Diskusi Proyek Sistem Informasi & UML',
+                    category: 'Kebersamaan Kelas',
+                    date: '22 November 2026',
+                    caption: 'Brainstorming perancangan ERD dan antarmuka aplikasi di selasar Gedung Saintek Unipdu.',
+                    url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'pho-3',
+                    title: 'Seminar Teknologi Informasi Saintek Unipdu',
+                    category: 'Kegiatan Saintek',
+                    date: '02 Desember 2026',
+                    caption: 'Kebersamaan mahasiswa Prodi Sistem Informasi setelah mengikuti seminar nasional transformasi digital.',
+                    url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80'
+                }
+            ];
+
+            // 4. STATE APLIKASI
+            const STORAGE_KEYS = {
+                ADMIN: 'si_unipdu_admin_active',
+                THEME: 'si_unipdu_theme',
+                ANNOUNCEMENTS: 'si_unipdu_announcements',
+                SCHEDULES: 'si_unipdu_schedules',
+                STUDENTS: 'si_unipdu_students',
+                TASKS: 'si_unipdu_tasks',
+                MATERIALS: 'si_unipdu_materials',
+                PHOTOS: 'si_unipdu_photos'
+            };
+
+            let state = {
+                isAdmin: Boolean(sessionStorage.getItem(STORAGE_KEYS.ADMIN) === 'true' || safeStorage.get(STORAGE_KEYS.ADMIN, false)),
+                announcements: safeStorage.get(STORAGE_KEYS.ANNOUNCEMENTS, DEFAULT_ANNOUNCEMENTS),
+                schedules: safeStorage.get(STORAGE_KEYS.SCHEDULES, DEFAULT_SCHEDULES),
+                students: safeStorage.get(STORAGE_KEYS.STUDENTS, DEFAULT_STUDENTS),
+                tasks: safeStorage.get(STORAGE_KEYS.TASKS, DEFAULT_TASKS),
+                materials: safeStorage.get(STORAGE_KEYS.MATERIALS, DEFAULT_MATERIALS),
+                photos: safeStorage.get(STORAGE_KEYS.PHOTOS, DEFAULT_PHOTOS),
+                selectedDay: 'Semua Hari',
+                studentSearchQuery: '',
+                taskFilter: 'all',
+                selectedPhotoCategory: 'Semua Momen',
+                lightboxIndex: 0,
+                uploadedPhotoDataUrl: ''
+            };
+
+            let pendingConfirmCallback = null;
+
+            // 5. INISIALISASI TEMA (DARK / LIGHT MODE)
+            function initTheme() {
+                const savedTheme = safeStorage.get(STORAGE_KEYS.THEME, null);
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }
+
+            function toggleTheme() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                safeStorage.set(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            }
+
+            // 6. SISTEM IZIN AKSES ADMIN / MODE KOMTING
+            function syncAdminUI() {
+                const adminBanner = document.getElementById('admin-banner');
+                const navAdminBtn = document.getElementById('nav-admin-btn');
+                const navAdminLabel = document.getElementById('nav-admin-label');
+                const heroAdminText = document.getElementById('hero-admin-cta-text');
+                const adminOnlyEls = document.querySelectorAll('.admin-only');
+                const guestOnlyEls = document.querySelectorAll('.guest-only');
+
+                if (state.isAdmin) {
+                    adminBanner.classList.remove('hidden');
+                    navAdminBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition';
+                    navAdminLabel.textContent = 'Mode Admin Aktif (Logout)';
+                    heroAdminText.textContent = 'Mode Admin Aktif';
+                    adminOnlyEls.forEach(el => el.classList.remove('hidden'));
+                    guestOnlyEls.forEach(el => el.classList.add('hidden'));
+                } else {
+                    adminBanner.classList.add('hidden');
+                    navAdminBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition';
+                    navAdminLabel.textContent = 'Login Admin';
+                    heroAdminText.textContent = 'Kelola Data (Login Admin)';
+                    adminOnlyEls.forEach(el => el.classList.add('hidden'));
+                    guestOnlyEls.forEach(el => el.classList.remove('hidden'));
+                }
+
+                renderAll();
+            }
+
+            function loginAsAdmin() {
+                state.isAdmin = true;
+                try { sessionStorage.setItem(STORAGE_KEYS.ADMIN, 'true'); } catch (e) {}
+                safeStorage.set(STORAGE_KEYS.ADMIN, true);
+                closeModal('modal-login');
+                syncAdminUI();
+                showToast('Mode Admin Aktif! Anda dapat mengedit seluruh data kelas.', 'success');
+            }
+
+            function logoutAdmin() {
+                state.isAdmin = false;
+                try { sessionStorage.removeItem(STORAGE_KEYS.ADMIN); } catch (e) {}
+                safeStorage.set(STORAGE_KEYS.ADMIN, false);
+                syncAdminUI();
+                showToast('Anda telah keluar dari Mode Admin.', 'info');
+            }
+
+            function requireAdmin() {
+                if (!state.isAdmin) {
+                    openModal('modal-login');
+                    showToast('Silakan login sebagai Admin terlebih dahulu untuk mengubah data.', 'warning');
+                    return false;
+                }
+                return true;
+            }
+
+            // 7. RENDER STATISTIK HERO
+            function updateStats() {
+                document.getElementById('stat-students').textContent = state.students.length;
+                document.getElementById('stat-schedules').textContent = state.schedules.length;
+                document.getElementById('stat-tasks').textContent = state.tasks.filter(t => !t.completed).length;
+                document.getElementById('stat-photos').textContent = state.photos.length;
+            }
+
+            // 8. RENDER PENGUMUMAN KELAS
+            function renderAnnouncements() {
+                const container = document.getElementById('announcements-grid');
+                if (!state.announcements.length) {
+                    container.innerHTML = '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">Belum ada pengumuman kelas.</div>';
+                    return;
+                }
+
+                const badgeColors = {
+                    'Penting': 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300',
+                    'Akademik': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
+                    'Praktikum': 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
+                    'Info Umum': 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                };
+
+                container.innerHTML = state.announcements.map(item => {
+                    const badgeClass = badgeColors[item.category] || badgeColors['Info Umum'];
+                    const adminControls = state.isAdmin ? `
+                        <div class="flex items-center gap-1.5 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800">
+                            <button type="button" data-action="edit-announcement" data-id="${escapeHTML(item.id)}" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-bold transition">Edit</button>
+                            <button type="button" data-action="delete-announcement" data-id="${escapeHTML(item.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs font-bold transition">Hapus</button>
+                        </div>
+                    ` : '';
+
+                    return `
+                        <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${badgeClass}">${escapeHTML(item.category)}</span>
+                                    <span class="text-[11px] text-slate-400">${escapeHTML(item.updatedAt)}</span>
+                                </div>
+                                <h3 class="font-bold text-base text-slate-900 dark:text-white leading-snug mb-2">${escapeHTML(item.title)}</h3>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHTML(item.content)}</p>
+                            </div>
+                            <div class="mt-4">
+                                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Oleh: <span class="text-slate-700 dark:text-slate-200 font-semibold">${escapeHTML(item.author)}</span></p>
+                                ${adminControls}
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // 9. RENDER JADWAL KULIAH
+            function renderSchedules() {
+                const days = ['Semua Hari', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const tabsContainer = document.getElementById('day-filter-tabs');
+                tabsContainer.innerHTML = days.map(day => {
+                    const active = state.selectedDay === day;
+                    const cls = active
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-emerald-500';
+                    return `<button type="button" data-action="filter-day" data-day="${escapeHTML(day)}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${cls}">${escapeHTML(day)}</button>`;
+                }).join('');
+
+                const filtered = state.selectedDay === 'Semua Hari'
+                    ? state.schedules
+                    : state.schedules.filter(s => s.day === state.selectedDay);
+
+                const tbody = document.getElementById('schedule-table-body');
+                if (!filtered.length) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-slate-500">Tidak ada jadwal perkuliahan pada hari ${escapeHTML(state.selectedDay)}.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(item => {
+                    const typeBadge = item.type === 'Praktikum'
+                        ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300'
+                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+
+                    const adminCell = state.isAdmin ? `
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button type="button" data-action="edit-schedule" data-id="${escapeHTML(item.id)}" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-bold mr-1">Edit</button>
+                            <button type="button" data-action="delete-schedule" data-id="${escapeHTML(item.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs font-bold">Hapus</button>
+                        </td>
+                    ` : '';
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <div class="font-bold text-slate-900 dark:text-white">${escapeHTML(item.day)}</div>
+                                <div class="text-xs font-mono text-slate-500 dark:text-slate-400">${escapeHTML(item.start)} - ${escapeHTML(item.end)} WIB</div>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">${escapeHTML(item.code)}</span>
+                                <div class="font-bold text-slate-900 dark:text-white">${escapeHTML(item.course)}</div>
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">${escapeHTML(item.lecturer)}</td>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">${escapeHTML(item.room)}</span>
+                            </td>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-md text-xs font-bold ${typeBadge}">${escapeHTML(item.type)}</span>
+                            </td>
+                            ${adminCell}
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 10. RENDER DIREKTORI MAHASISWA & PROFIL YEARBOOK
+            function getInitials(name) {
+                return String(name || 'SI')
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map(part => part[0] ? part[0].toUpperCase() : '')
+                    .join('');
+            }
+
+            function renderStudents() {
+                const q = state.studentSearchQuery.trim().toLowerCase();
+                const filtered = state.students.filter(stu => {
+                    if (!q) return true;
+                    const interestsStr = Array.isArray(stu.interests) ? stu.interests.join(' ').toLowerCase() : '';
+                    return (
+                        stu.name.toLowerCase().includes(q) ||
+                        stu.nim.toLowerCase().includes(q) ||
+                        stu.role.toLowerCase().includes(q) ||
+                        interestsStr.includes(q)
+                    );
+                });
+
+                const grid = document.getElementById('students-grid');
+                if (!filtered.length) {
+                    grid.innerHTML = '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">Data mahasiswa tidak ditemukan.</div>';
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(stu => {
+                    const avatarHtml = stu.avatar
+                        ? `<img src="${escapeHTML(stu.avatar)}" alt="${escapeHTML(stu.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" class="w-12 h-12 rounded-2xl object-cover border border-emerald-200 dark:border-emerald-800"><div style="display:none" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-base items-center justify-center shrink-0">${escapeHTML(getInitials(stu.name))}</div>`
+                        : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">${escapeHTML(getInitials(stu.name))}</div>`;
+
+                    const tagsHtml = (Array.isArray(stu.interests) ? stu.interests : []).map(tag =>
+                        `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium">${escapeHTML(tag)}</span>`
+                    ).join('');
+
+                    const adminBar = state.isAdmin ? `
+                        <div class="flex items-center justify-end gap-1.5 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800">
+                            <button type="button" data-action="edit-student" data-id="${escapeHTML(stu.id)}" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-bold">Edit</button>
+                            <button type="button" data-action="delete-student" data-id="${escapeHTML(stu.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs font-bold">Hapus</button>
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:border-emerald-500/60 transition flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start gap-3.5 mb-3">
+                                    ${avatarHtml}
+                                    <div class="min-w-0">
+                                        <span class="inline-block text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">NIM ${escapeHTML(stu.nim)}</span>
+                                        <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug line-clamp-2">${escapeHTML(stu.name)}</h3>
+                                        <p class="text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5">${escapeHTML(stu.role)}</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-1.5 mb-3">
+                                    ${tagsHtml}
+                                </div>
+
+                                <blockquote class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border-l-2 border-emerald-500 text-xs italic text-slate-600 dark:text-slate-300">
+                                    "${escapeHTML(stu.quote)}"
+                                </blockquote>
+                            </div>
+                            ${adminBar}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 11. RENDER TUGAS & DEADLINE
+            function renderTasks() {
+                document.querySelectorAll('.task-filter-btn').forEach(btn => {
+                    const isMatch = btn.getAttribute('data-filter') === state.taskFilter;
+                    btn.className = isMatch
+                        ? 'task-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+                        : 'task-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+                });
+
+                const filtered = state.tasks.filter(t => {
+                    if (state.taskFilter === 'active') return !t.completed;
+                    if (state.taskFilter === 'completed') return t.completed;
+                    return true;
+                });
+
+                const list = document.getElementById('tasks-list');
+                if (!filtered.length) {
+                    list.innerHTML = '<div class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">Tidak ada daftar tugas pada kategori ini.</div>';
+                    return;
+                }
+
+                list.innerHTML = filtered.map(task => {
+                    return `
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5 min-w-0">
+                                <input type="checkbox" ${task.completed ? 'checked' : ''} data-action="toggle-task" data-id="${escapeHTML(task.id)}" class="mt-1 w-4 h-4 rounded accent-emerald-600 cursor-pointer">
+                                <div class="min-w-0">
+                                    <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">${escapeHTML(task.course)}</span>
+                                    <h4 class="font-bold text-sm sm:text-base ${task.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'}">${escapeHTML(task.title)}</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono">Deadline: ${escapeHTML(task.deadline)}</p>
+                                </div>
+                            </div>
+                            <button type="button" data-action="delete-task" data-id="${escapeHTML(task.id)}" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Hapus Tugas">
+                                ✕
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 12. RENDER ARSIP MATERI KULIAH
+            function renderMaterials() {
+                const grid = document.getElementById('materials-grid');
+                if (!state.materials.length) {
+                    grid.innerHTML = '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">Belum ada arsip materi kuliah.</div>';
+                    return;
+                }
+
+                grid.innerHTML = state.materials.map(mat => {
+                    const adminBar = state.isAdmin ? `
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" data-action="edit-material" data-id="${escapeHTML(mat.id)}" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-bold">Edit</button>
+                            <button type="button" data-action="delete-material" data-id="${escapeHTML(mat.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 text-xs font-bold">Hapus</button>
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2.5">
+                                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${escapeHTML(mat.course)}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300">${escapeHTML(mat.type)}</span>
+                                </div>
+                                <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1.5">${escapeHTML(mat.title)}</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHTML(mat.desc)}</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
+                                <a href="${escapeHTML(mat.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                    <span>Buka Modul</span>
+                                    <span>↗</span>
+                                </a>
+                                ${adminBar}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 13. RENDER GALERI FOTO & YEARBOOK
+            function getFilteredPhotos() {
+                if (state.selectedPhotoCategory === 'Semua Momen') return state.photos;
+                return state.photos.filter(p => p.category === state.selectedPhotoCategory);
+            }
+
+            function renderYearbook() {
+                const categories = ['Semua Momen', 'Praktikum Lab', 'Kegiatan Saintek', 'Kebersamaan Kelas', 'Studi Lapangan'];
+                const tabs = document.getElementById('photo-category-tabs');
+                tabs.innerHTML = categories.map(cat => {
+                    const active = state.selectedPhotoCategory === cat;
+                    const cls = active
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-emerald-500';
+                    return `<button type="button" data-action="filter-photo" data-category="${escapeHTML(cat)}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${cls}">${escapeHTML(cat)}</button>`;
+                }).join('');
+
+                const filtered = getFilteredPhotos();
+                const grid = document.getElementById('yearbook-grid');
+                if (!filtered.length) {
+                    grid.innerHTML = '<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">Belum ada foto kenangan pada kategori ini.</div>';
+                    return;
+                }
+
+                grid.innerHTML = filtered.map((photo, idx) => {
+                    const adminDelete = state.isAdmin ? `
+                        <button type="button" data-action="delete-photo" data-id="${escapeHTML(photo.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 hover:bg-rose-100 text-xs font-bold">Hapus</button>
+                    ` : '';
+
+                    return `
+                        <div class="polaroid-card bg-white dark:bg-slate-900 p-3.5 pb-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-md flex flex-col justify-between">
+                            <div>
+                                <div data-action="open-lightbox" data-index="${idx}" class="cursor-pointer relative rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-[16/10] group">
+                                    <img src="${escapeHTML(photo.url)}" alt="${escapeHTML(photo.title)}" onerror="this.onerror=null;this.src='${FALLBACK_PHOTO_SVG}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/70 backdrop-blur-sm text-white text-[11px] font-bold">${escapeHTML(photo.category)}</span>
+                                </div>
+                                <div class="mt-3.5 px-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-mono text-slate-400">${escapeHTML(photo.date)}</span>
+                                        ${adminDelete}
+                                    </div>
+                                    <h3 data-action="open-lightbox" data-index="${idx}" class="cursor-pointer font-bold text-base text-slate-900 dark:text-white hover:text-emerald-600 mt-1">${escapeHTML(photo.title)}</h3>
+                                    <p class="font-handwriting text-xl text-slate-600 dark:text-slate-300 mt-1.5 leading-snug">"${escapeHTML(photo.caption)}"</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderAll() {
+                updateStats();
+                renderAnnouncements();
+                renderSchedules();
+                renderStudents();
+                renderTasks();
+                renderMaterials();
+                renderYearbook();
+            }
+
+            // 14. LIGHTBOX HANDLER
+            function openLightbox(index) {
+                const list = getFilteredPhotos();
+                if (!list.length) return;
+                state.lightboxIndex = (index + list.length) % list.length;
+                const photo = list[state.lightboxIndex];
+
+                const imgEl = document.getElementById('lightbox-img');
+                imgEl.onerror = function () { this.onerror = null; this.src = FALLBACK_PHOTO_SVG; };
+                imgEl.src = photo.url;
+
+                document.getElementById('lightbox-category').textContent = photo.category;
+                document.getElementById('lightbox-date').textContent = photo.date;
+                document.getElementById('lightbox-title').textContent = photo.title;
+                document.getElementById('lightbox-caption').textContent = photo.caption;
+                document.getElementById('lightbox-delete-btn').setAttribute('data-id', photo.id);
+
+                openModal('lightbox-modal');
+            }
+
+            // 15. KOMPRESI GAMBAR VIA CANVAS
+            function compressImageFile(file) {
+                return new Promise((resolve, reject) => {
+                    if (!file || !file.type.startsWith('image/')) {
+                        reject(new Error('File harus berupa gambar.'));
+                        return;
+                    }
+                    if (file.size > 10 * 1024 * 1024) {
+                        reject(new Error('Ukuran file maksimal 10 MB.'));
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const img = new Image();
+                        img.onload = function () {
+                            const maxDim = 960;
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                if (w > h) {
+                                    h = Math.round((h * maxDim) / w);
+                                    w = maxDim;
+                                } else {
+                                    w = Math.round((w * maxDim) / h);
+                                    h = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', 0.78));
+                        };
+                        img.onerror = () => reject(new Error('Gagal memproses gambar.'));
+                        img.src = e.target.result;
+                    };
+                    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // 16. HELPER MODAL, KONFIRMASI KUSTOM, & TOAST
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('hidden');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            }
+
+            function openConfirmDialog(title, message, onConfirm) {
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                pendingConfirmCallback = onConfirm;
+                openModal('modal-confirm');
+            }
+
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-600 text-white',
+                    error: 'bg-rose-600 text-white',
+                    warning: 'bg-amber-500 text-white',
+                    info: 'bg-slate-800 text-white'
+                };
+                toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold animate-modal ${colors[type] || colors.info}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => toast.remove(), 250);
+                }, 3200);
+            }
+
+            // 17. EVENT DELEGATION GLOBAL (Tanpa inline onclick)
+            document.addEventListener('click', function (e) {
+                const target = e.target.closest('[data-action]');
+                if (!target) return;
+
+                const action = target.getAttribute('data-action');
+                const id = target.getAttribute('data-id');
+
+                switch (action) {
+                    case 'toggle-theme':
+                        toggleTheme();
+                        break;
+
+                    case 'toggle-mobile-menu':
+                        document.getElementById('mobile-menu').classList.toggle('hidden');
+                        break;
+
+                    case 'close-mobile-menu':
+                        document.getElementById('mobile-menu').classList.add('hidden');
+                        break;
+
+                    case 'toggle-admin-auth':
+                        if (state.isAdmin) {
+                            logoutAdmin();
+                        } else {
+                            document.getElementById('login-error-msg').classList.add('hidden');
+                            document.getElementById('admin-password-input').value = '';
+                            openModal('modal-login');
+                        }
+                        break;
+
+                    case 'open-login-modal':
+                        document.getElementById('login-error-msg').classList.add('hidden');
+                        document.getElementById('admin-password-input').value = '';
+                        openModal('modal-login');
+                        break;
+
+                    case 'instant-demo-admin':
+                        loginAsAdmin();
+                        break;
+
+                    case 'logout-admin':
+                        logoutAdmin();
+                        break;
+
+                    case 'close-modal':
+                        closeModal(target.getAttribute('data-target'));
+                        break;
+
+                    case 'confirm-reset-data':
+                        if (!requireAdmin()) return;
+                        openConfirmDialog(
+                            'Reset Data ke Pengaturan Awal?',
+                            'Semua perubahan pengumuman, jadwal, mahasiswa, tugas, materi, dan foto akan dikembalikan ke data awal default.',
+                            function () {
+                                state.announcements = [...DEFAULT_ANNOUNCEMENTS];
+                                state.schedules = [...DEFAULT_SCHEDULES];
+                                state.students = [...DEFAULT_STUDENTS];
+                                state.tasks = [...DEFAULT_TASKS];
+                                state.materials = [...DEFAULT_MATERIALS];
+                                state.photos = [...DEFAULT_PHOTOS];
+
+                                safeStorage.set(STORAGE_KEYS.ANNOUNCEMENTS, state.announcements);
+                                safeStorage.set(STORAGE_KEYS.SCHEDULES, state.schedules);
+                                safeStorage.set(STORAGE_KEYS.STUDENTS, state.students);
+                                safeStorage.set(STORAGE_KEYS.TASKS, state.tasks);
+                                safeStorage.set(STORAGE_KEYS.MATERIALS, state.materials);
+                                safeStorage.set(STORAGE_KEYS.PHOTOS, state.photos);
+
+                                renderAll();
+                                showToast('Seluruh data berhasil direset ke default!', 'success');
+                            }
+                        );
+                        break;
+
+                    // --- CRUD PENGUMUMAN ---
+                    case 'open-announcement-modal':
+                        if (!requireAdmin()) return;
+                        document.getElementById('modal-announcement-title').textContent = 'Tambah Pengumuman Kelas';
+                        document.getElementById('ann-id').value = '';
+                        document.getElementById('announcement-form').reset();
+                        document.getElementById('ann-author').value = 'Ketua Kelas / Admin SI-A';
+                        openModal('modal-announcement');
+                        break;
+
+                    case 'edit-announcement': {
+                        if (!requireAdmin()) return;
+                        const item = state.announcements.find(a => a.id === id);
+                        if (!item) return;
+                        document.getElementById('modal-announcement-title').textContent = 'Edit Pengumuman Kelas';
+                        document.getElementById('ann-id').value = item.id;
+                        document.getElementById('ann-title').value = item.title;
+                        document.getElementById('ann-category').value = item.category;
+                        document.getElementById('ann-author').value = item.author;
+                        document.getElementById('ann-content').value = item.content;
+                        openModal('modal-announcement');
+                        break;
+                    }
+
+                    case 'delete-announcement':
+                        if (!requireAdmin()) return;
+                        openConfirmDialog('Hapus Pengumuman?', 'Pengumuman ini akan dihapus secara permanen dari papan kelas.', function () {
+                            state.announcements = state.announcements.filter(a => a.id !== id);
+                            safeStorage.set(STORAGE_KEYS.ANNOUNCEMENTS, state.announcements);
+                            renderAnnouncements();
+                            showToast('Pengumuman berhasil dihapus.', 'success');
+                        });
+                        break;
+
+                    // --- CRUD JADWAL KULIAH ---
+                    case 'filter-day':
+                        state.selectedDay = target.getAttribute('data-day');
+                        renderSchedules();
+                        break;
+
+                    case 'open-schedule-modal':
+                        if (!requireAdmin()) return;
+                        document.getElementById('modal-schedule-title').textContent = 'Tambah Jadwal Kuliah';
+                        document.getElementById('sched-id').value = '';
+                        document.getElementById('schedule-form').reset();
+                        openModal('modal-schedule');
+                        break;
+
+                    case 'edit-schedule': {
+                        if (!requireAdmin()) return;
+                        const item = state.schedules.find(s => s.id === id);
+                        if (!item) return;
+                        document.getElementById('modal-schedule-title').textContent = 'Edit Jadwal Kuliah';
+                        document.getElementById('sched-id').value = item.id;
+                        document.getElementById('sched-day').value = item.day;
+                        document.getElementById('sched-start').value = item.start;
+                        document.getElementById('sched-end').value = item.end;
+                        document.getElementById('sched-code').value = item.code;
+                        document.getElementById('sched-course').value = item.course;
+                        document.getElementById('sched-lecturer').value = item.lecturer;
+                        document.getElementById('sched-room').value = item.room;
+                        document.getElementById('sched-type').value = item.type;
+                        openModal('modal-schedule');
+                        break;
+                    }
+
+                    case 'delete-schedule':
+                        if (!requireAdmin()) return;
+                        openConfirmDialog('Hapus Jadwal Mata Kuliah?', 'Baris jadwal kuliah ini akan dihapus dari daftar.', function () {
+                            state.schedules = state.schedules.filter(s => s.id !== id);
+                            safeStorage.set(STORAGE_KEYS.SCHEDULES, state.schedules);
+                            renderSchedules();
+                            updateStats();
+                            showToast('Jadwal kuliah berhasil dihapus.', 'success');
+                        });
+                        break;
+
+                    // --- CRUD DATA MAHASISWA ---
+                    case 'open-student-modal':
+                        if (!requireAdmin()) return;
+                        document.getElementById('modal-student-title').textContent = 'Tambah Data Mahasiswa';
+                        document.getElementById('stu-id').value = '';
+                        document.getElementById('student-form').reset();
+                        openModal('modal-student');
+                        break;
+
+                    case 'edit-student': {
+                        if (!requireAdmin()) return;
+                        const stu = state.students.find(s => s.id === id);
+                        if (!stu) return;
+                        document.getElementById('modal-student-title').textContent = 'Edit Data Mahasiswa';
+                        document.getElementById('stu-id').value = stu.id;
+                        document.getElementById('stu-name').value = stu.name;
+                        document.getElementById('stu-nim').value = stu.nim;
+                        document.getElementById('stu-role').value = stu.role;
+                        document.getElementById('stu-interests').value = Array.isArray(stu.interests) ? stu.interests.join(', ') : '';
+                        document.getElementById('stu-quote').value = stu.quote;
+                        document.getElementById('stu-avatar').value = stu.avatar || '';
+                        openModal('modal-student');
+                        break;
+                    }
+
+                    case 'delete-student':
+                        if (!requireAdmin()) return;
+                        openConfirmDialog('Hapus Data Mahasiswa?', 'Profil mahasiswa ini akan dihapus dari direktori kelas.', function () {
+                            state.students = state.students.filter(s => s.id !== id);
+                            safeStorage.set(STORAGE_KEYS.STUDENTS, state.students);
+                            renderStudents();
+                            updateStats();
+                            showToast('Data mahasiswa berhasil dihapus.', 'success');
+                        });
+                        break;
+
+                    // --- TUGAS ---
+                    case 'filter-task':
+                        state.taskFilter = target.getAttribute('data-filter');
+                        renderTasks();
+                        break;
+
+                    case 'toggle-task': {
+                        const t = state.tasks.find(item => item.id === id);
+                        if (t) {
+                            t.completed = !t.completed;
+                            safeStorage.set(STORAGE_KEYS.TASKS, state.tasks);
+                            renderTasks();
+                            updateStats();
+                        }
+                        break;
+                    }
+
+                    case 'delete-task':
+                        state.tasks = state.tasks.filter(item => item.id !== id);
+                        safeStorage.set(STORAGE_KEYS.TASKS, state.tasks);
+                        renderTasks();
+                        updateStats();
+                        showToast('Tugas dihapus dari daftar.', 'info');
+                        break;
+
+                    // --- CRUD MATERI ---
+                    case 'open-material-modal':
+                        if (!requireAdmin()) return;
+                        document.getElementById('modal-material-title').textContent = 'Tambah Arsip Materi Kuliah';
+                        document.getElementById('mat-id').value = '';
+                        document.getElementById('material-form').reset();
+                        document.getElementById('mat-url').value = 'https://canvas.unipdu.ac.id/login/canvas';
+                        openModal('modal-material');
+                        break;
+
+                    case 'edit-material': {
+                        if (!requireAdmin()) return;
+                        const mat = state.materials.find(m => m.id === id);
+                        if (!mat) return;
+                        document.getElementById('modal-material-title').textContent = 'Edit Arsip Materi Kuliah';
+                        document.getElementById('mat-id').value = mat.id;
+                        document.getElementById('mat-course').value = mat.course;
+                        document.getElementById('mat-type').value = mat.type;
+                        document.getElementById('mat-title').value = mat.title;
+                        document.getElementById('mat-desc').value = mat.desc;
+                        document.getElementById('mat-url').value = mat.url;
+                        openModal('modal-material');
+                        break;
+                    }
+
+                    case 'delete-material':
+                        if (!requireAdmin()) return;
+                        openConfirmDialog('Hapus Arsip Materi?', 'Modul ini akan dihapus dari daftar arsip kelas.', function () {
+                            state.materials = state.materials.filter(m => m.id !== id);
+                            safeStorage.set(STORAGE_KEYS.MATERIALS, state.materials);
+                            renderMaterials();
+                            showToast('Arsip materi berhasil dihapus.', 'success');
+                        });
+                        break;
+
+                    // --- YEARBOOK & LIGHTBOX ---
+                    case 'filter-photo':
+                        state.selectedPhotoCategory = target.getAttribute('data-category');
+                        renderYearbook();
+                        break;
+
+                    case 'open-photo-modal':
+                        document.getElementById('photo-form').reset();
+                        state.uploadedPhotoDataUrl = '';
+                        document.getElementById('photo-preview-box').classList.add('hidden');
+                        openModal('modal-photo');
+                        break;
+
+                    case 'open-lightbox':
+                        openLightbox(parseInt(target.getAttribute('data-index'), 10) || 0);
+                        break;
+
+                    case 'close-lightbox':
+                        closeModal('lightbox-modal');
+                        break;
+
+                    case 'prev-photo':
+                        openLightbox(state.lightboxIndex - 1);
+                        break;
+
+                    case 'next-photo':
+                        openLightbox(state.lightboxIndex + 1);
+                        break;
+
+                    case 'delete-photo':
+                    case 'delete-current-photo': {
+                        if (!requireAdmin()) return;
+                        const targetPhotoId = id || document.getElementById('lightbox-delete-btn').getAttribute('data-id');
+                        openConfirmDialog('Hapus Foto Yearbook?', 'Foto kenangan ini akan dihapus dari galeri yearbook kelas.', function () {
+                            state.photos = state.photos.filter(p => p.id !== targetPhotoId);
+                            safeStorage.set(STORAGE_KEYS.PHOTOS, state.photos);
+                            closeModal('lightbox-modal');
+                            renderYearbook();
+                            updateStats();
+                            showToast('Foto yearbook berhasil dihapus.', 'success');
+                        });
+                        break;
+                    }
+                }
+            });
+
+            // Tombol "Ya, Lanjutkan" pada Modal Konfirmasi Kustom
+            document.getElementById('confirm-yes-btn').addEventListener('click', function () {
+                closeModal('modal-confirm');
+                if (typeof pendingConfirmCallback === 'function') {
+                    const fn = pendingConfirmCallback;
+                    pendingConfirmCallback = null;
+                    fn();
+                }
+            });
+
+            // 18. FORM SUBMIT HANDLERS
+            // Form Login Admin
+            document.getElementById('login-admin-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const pwd = document.getElementById('admin-password-input').value.trim();
+                if (pwd === 'unipdu2026') {
+                    loginAsAdmin();
+                } else {
+                    document.getElementById('login-error-msg').classList.remove('hidden');
+                }
+            });
+
+            // Form Pengumuman (Tambah & Edit)
+            document.getElementById('announcement-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!requireAdmin()) return;
+
+                const id = document.getElementById('ann-id').value;
+                const payload = {
+                    id: id || 'ann-' + Date.now(),
+                    title: document.getElementById('ann-title').value.trim(),
+                    category: document.getElementById('ann-category').value,
+                    author: document.getElementById('ann-author').value.trim(),
+                    content: document.getElementById('ann-content').value.trim(),
+                    updatedAt: 'Diperbarui baru saja'
+                };
+
+                if (id) {
+                    const idx = state.announcements.findIndex(a => a.id === id);
+                    if (idx !== -1) state.announcements[idx] = payload;
+                    showToast('Pengumuman berhasil diperbarui!', 'success');
+                } else {
+                    state.announcements.unshift(payload);
+                    showToast('Pengumuman baru berhasil ditambahkan!', 'success');
+                }
+
+                safeStorage.set(STORAGE_KEYS.ANNOUNCEMENTS, state.announcements);
+                closeModal('modal-announcement');
+                renderAnnouncements();
+            });
+
+            // Form Jadwal Kuliah (Tambah & Edit)
+            document.getElementById('schedule-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!requireAdmin()) return;
+
+                const id = document.getElementById('sched-id').value;
+                const payload = {
+                    id: id || 'sch-' + Date.now(),
+                    day: document.getElementById('sched-day').value,
+                    start: document.getElementById('sched-start').value,
+                    end: document.getElementById('sched-end').value,
+                    code: document.getElementById('sched-code').value.trim().toUpperCase(),
+                    course: document.getElementById('sched-course').value.trim(),
+                    lecturer: document.getElementById('sched-lecturer').value.trim(),
+                    room: document.getElementById('sched-room').value.trim(),
+                    type: document.getElementById('sched-type').value
+                };
+
+                if (id) {
+                    const idx = state.schedules.findIndex(s => s.id === id);
+                    if (idx !== -1) state.schedules[idx] = payload;
+                    showToast('Jadwal kuliah berhasil diperbarui!', 'success');
+                } else {
+                    state.schedules.push(payload);
+                    showToast('Jadwal kuliah baru berhasil ditambahkan!', 'success');
+                }
+
+                safeStorage.set(STORAGE_KEYS.SCHEDULES, state.schedules);
+                closeModal('modal-schedule');
+                renderSchedules();
+                updateStats();
+            });
+
+            // Form Mahasiswa (Tambah & Edit)
+            document.getElementById('student-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!requireAdmin()) return;
+
+                const id = document.getElementById('stu-id').value;
+                const interestsRaw = document.getElementById('stu-interests').value;
+                const interestsArr = interestsRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+                const payload = {
+                    id: id || 'stu-' + Date.now(),
+                    name: document.getElementById('stu-name').value.trim(),
+                    nim: document.getElementById('stu-nim').value.trim(),
+                    role: document.getElementById('stu-role').value.trim(),
+                    interests: interestsArr.length ? interestsArr : ['Sistem Informasi'],
+                    quote: document.getElementById('stu-quote').value.trim(),
+                    avatar: document.getElementById('stu-avatar').value.trim()
+                };
+
+                if (id) {
+                    const idx = state.students.findIndex(s => s.id === id);
+                    if (idx !== -1) state.students[idx] = payload;
+                    showToast('Data mahasiswa berhasil diperbarui!', 'success');
+                } else {
+                    state.students.push(payload);
+                    showToast('Mahasiswa baru berhasil ditambahkan!', 'success');
+                }
+
+                safeStorage.set(STORAGE_KEYS.STUDENTS, state.students);
+                closeModal('modal-student');
+                renderStudents();
+                updateStats();
+            });
+
+            // Pencarian Mahasiswa Real-time
+            document.getElementById('student-search').addEventListener('input', function (e) {
+                state.studentSearchQuery = e.target.value;
+                renderStudents();
+            });
+
+            // Form Tambah Tugas
+            document.getElementById('task-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const course = document.getElementById('task-course').value.trim();
+                const title = document.getElementById('task-title').value.trim();
+                const deadline = document.getElementById('task-deadline').value;
+
+                if (!course || !title || !deadline) return;
+
+                state.tasks.unshift({
+                    id: 'tsk-' + Date.now(),
+                    course,
+                    title,
+                    deadline,
+                    completed: false
+                });
+
+                safeStorage.set(STORAGE_KEYS.TASKS, state.tasks);
+                this.reset();
+                renderTasks();
+                updateStats();
+                showToast('Tugas baru berhasil ditambahkan!', 'success');
+            });
+
+            // Form Materi Kuliah (Tambah & Edit)
+            document.getElementById('material-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!requireAdmin()) return;
+
+                const id = document.getElementById('mat-id').value;
+                const payload = {
+                    id: id || 'mat-' + Date.now(),
+                    course: document.getElementById('mat-course').value.trim(),
+                    type: document.getElementById('mat-type').value,
+                    title: document.getElementById('mat-title').value.trim(),
+                    desc: document.getElementById('mat-desc').value.trim(),
+                    url: document.getElementById('mat-url').value.trim()
+                };
+
+                if (id) {
+                    const idx = state.materials.findIndex(m => m.id === id);
+                    if (idx !== -1) state.materials[idx] = payload;
+                    showToast('Arsip materi berhasil diperbarui!', 'success');
+                } else {
+                    state.materials.unshift(payload);
+                    showToast('Materi kuliah baru berhasil ditambahkan!', 'success');
+                }
+
+                safeStorage.set(STORAGE_KEYS.MATERIALS, state.materials);
+                closeModal('modal-material');
+                renderMaterials();
+            });
+
+            // Preview & Kompresi Foto Perangkat
+            document.getElementById('photo-file-input').addEventListener('change', async function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                try {
+                    const compressedDataUrl = await compressImageFile(file);
+                    state.uploadedPhotoDataUrl = compressedDataUrl;
+                    document.getElementById('photo-preview-img').src = compressedDataUrl;
+                    document.getElementById('photo-preview-box').classList.remove('hidden');
+                } catch (err) {
+                    showToast(err.message || 'Gagal memproses foto.', 'error');
+                }
+            });
+
+            // Form Unggah Foto Yearbook
+            document.getElementById('photo-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const urlInput = document.getElementById('photo-url-input').value.trim();
+                const finalUrl = state.uploadedPhotoDataUrl || urlInput;
+
+                if (!finalUrl) {
+                    showToast('Pilih file foto dari perangkat atau masukkan tautan URL gambar.', 'warning');
+                    return;
+                }
+
+                const todayStr = new Date().toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                const newPhoto = {
+                    id: 'pho-' + Date.now(),
+                    title: document.getElementById('photo-title').value.trim(),
+                    category: document.getElementById('photo-category').value,
+                    date: todayStr,
+                    caption: document.getElementById('photo-caption').value.trim(),
+                    url: finalUrl
+                };
+
+                state.photos.unshift(newPhoto);
+                if (safeStorage.set(STORAGE_KEYS.PHOTOS, state.photos)) {
+                    closeModal('modal-photo');
+                    renderYearbook();
+                    updateStats();
+                    showToast('Foto kenangan berhasil disimpan ke Yearbook!', 'success');
+                }
+            });
+
+            // Navigasi Keyboard untuk Lightbox
+            document.addEventListener('keydown', function (e) {
+                const lb = document.getElementById('lightbox-modal');
+                if (lb.classList.contains('hidden')) return;
+                if (e.key === 'Escape') closeModal('lightbox-modal');
+                if (e.key === 'ArrowLeft') openLightbox(state.lightboxIndex - 1);
+                if (e.key === 'ArrowRight') openLightbox(state.lightboxIndex + 1);
+            });
+
+            // 19. INISIALISASI AWAL SAAT HALAMAN DIMUAT
+            initTheme();
+            syncAdminUI();
+        })();
+    </script>
+</body>
+</html>
